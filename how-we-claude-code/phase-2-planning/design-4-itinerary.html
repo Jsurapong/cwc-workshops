@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 Anthropic PBC -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design 4 — Itinerary · Trip Bill-Splitter</title>
+<style>
+  :root{
+    --paper:#faf6ee; --paper2:#f3ecdf; --ink:#23201a; --muted:#8c8273; --line:#e2d9c8;
+    --stamp:#c0392b; --sea:#2f6f7e; --gold:#b8862f; --card:#fffdf8;
+    --serif:'Georgia','Times New Roman',serif; --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+    --r:6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:#ece3d3;color:var(--ink);-webkit-font-smoothing:antialiased;padding:40px 24px 80px}
+  .page-head{max-width:1200px;margin:0 auto 36px}
+  .page-head .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+  .page-head h1{font-family:var(--serif);font-size:38px;font-weight:700;margin:6px 0 10px;letter-spacing:-.01em}
+  .page-head p{color:#6f6657;max-width:680px;font-size:15px;line-height:1.65}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .tag{font-size:12px;background:#fffdf8;border:1px solid var(--line);padding:5px 12px;border-radius:4px;color:var(--muted)}
+  .swatches{display:flex;gap:6px;margin-top:16px}
+  .sw{width:30px;height:30px;border-radius:4px;border:1px solid rgba(0,0,0,.08)}
+  .gallery{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;max-width:1400px;margin:0 auto}
+  .frame{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .frame .label{font-size:13px;font-weight:600;color:var(--muted)}
+  .phone{width:312px;height:660px;border-radius:40px;border:9px solid #2c2722;
+    box-shadow:0 30px 60px -20px rgba(44,39,34,.45);overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--paper)}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:118px;height:26px;background:#2c2722;border-radius:0 0 16px 16px;z-index:20}
+  .statusbar{height:40px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px;font-size:12px;font-weight:700;color:var(--ink)}
+  .screen{flex:1;overflow-y:auto;background:var(--paper)}
+  .screen::-webkit-scrollbar{width:0}
+  .pad{padding:18px 20px}
+  .num{font-variant-numeric:tabular-nums}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--paper);border:none;
+    font-family:var(--sans);font-weight:700;font-size:15px;padding:15px;border-radius:6px;width:100%;cursor:pointer;letter-spacing:.02em}
+  .btn.stamp{background:var(--stamp)}
+  .btn.outline{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .ic{width:18px;height:18px;flex:none}
+  .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--paper);font-weight:700;font-size:12px;flex:none;font-family:var(--serif)}
+  .a-al{background:var(--stamp)}.a-bo{background:var(--sea)}.a-ch{background:var(--gold)}.a-da{background:#6b5b95}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em}
+  .field .inp{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:12px 13px;font-size:15px;font-weight:500;color:var(--ink);font-family:var(--serif)}
+  .row{display:flex;align-items:center;gap:12px}
+  /* postcard header */
+  .postcard{background:var(--sea);color:var(--paper);padding:22px 20px;position:relative}
+  .postcard::after{content:"";position:absolute;inset:0;background:
+     repeating-linear-gradient(45deg,transparent,transparent 14px,rgba(255,255,255,.04) 14px,rgba(255,255,255,.04) 28px)}
+  .postcard .stampbox{position:absolute;top:16px;right:18px;width:44px;height:54px;border:2px dashed rgba(255,255,255,.5);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;text-align:center;line-height:1.2;font-weight:700;opacity:.8}
+  .postcard .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;position:relative}
+  .postcard h2{font-family:var(--serif);font-size:27px;font-weight:700;margin-top:6px;position:relative;line-height:1.1}
+  .postcard .meta{font-size:12px;opacity:.9;margin-top:8px;position:relative;font-weight:600}
+  .ccy{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:10px 13px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--serif)}
+  .ccy.sel{border-color:var(--stamp);background:#faece9;color:var(--stamp)}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 13px 5px 5px;font-size:13px;font-weight:600}
+  /* timeline overview */
+  .balance-strip{background:var(--card);border-bottom:2px solid var(--ink);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+  .balance-strip .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+  .balance-strip .big{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--sea)}
+  .dayhdr{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+  .dayhdr .dot{width:11px;height:11px;border-radius:50%;background:var(--stamp);flex:none;box-shadow:0 0 0 3px #faece9}
+  .dayhdr .dl{font-family:var(--serif);font-size:15px;font-weight:700}
+  .dayhdr .dd{font-size:11px;color:var(--muted);margin-left:auto;font-weight:600}
+  .timeline{position:relative;padding-left:25px;margin-left:20px;border-left:1.5px solid var(--line)}
+  .tl-item{position:relative;padding:11px 16px 11px 0;display:flex;align-items:center;gap:12px}
+  .tl-item::before{content:"";position:absolute;left:-30px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--muted);transform:translateY(-50%)}
+  .tl-item .meta{flex:1;min-width:0}
+  .tl-item .meta .d{font-size:14px;font-weight:700;font-family:var(--serif)}
+  .tl-item .meta .s{font-size:11px;color:var(--muted);margin-top:1px}
+  .tl-item .amt{text-align:right}
+  .tl-item .amt .m{font-size:14px;font-weight:700;font-family:var(--serif)}
+  .tl-item .amt .o{font-size:10px;color:var(--muted)}
+  .fab{position:absolute;bottom:20px;left:20px;right:20px;z-index:15}
+  /* add */
+  .topbar{background:var(--ink);color:var(--paper);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+  .topbar .t{font-family:var(--serif);font-size:17px;font-weight:700}
+  .splittabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0}
+  .splittabs button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:5px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--muted);font-family:var(--sans);cursor:pointer}
+  .splittabs button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .person-split{display:flex;align-items:center;gap:11px;border-bottom:1px dotted var(--line);padding:12px 0}
+  .person-split .nm{flex:1;font-size:14px;font-weight:600;font-family:var(--serif)}
+  .person-split .v{font-size:14px;font-weight:700;font-family:var(--serif)}
+  .ratebox{border:1px dashed var(--gold);border-radius:5px;padding:11px 13px;font-size:12px;font-weight:600;margin-bottom:15px;color:var(--gold);background:#fbf3df}
+  /* settle */
+  .settle-head{background:var(--stamp);color:var(--paper);padding:22px 20px;text-align:center}
+  .settle-head .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+  .settle-head h2{font-family:var(--serif);font-size:25px;font-weight:700;margin-top:6px}
+  .settle-head p{font-size:12px;opacity:.9;margin-top:4px;font-weight:600}
+  .ticket{background:var(--card);border:1px solid var(--line);border-radius:7px;margin:14px 20px 0;padding:14px;display:flex;align-items:center;gap:11px;position:relative}
+  .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--paper);transform:translateY(-50%)}
+  .ticket::before{left:-7px}.ticket::after{right:-7px}
+  .ticket .who{flex:1}
+  .ticket .who .n{font-size:14px;font-weight:700;font-family:var(--serif)}
+  .ticket .who .x{font-size:11px;color:var(--muted)}
+  .ticket .pay{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--sea)}
+  .ticket .arrow{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <div class="kicker">Design Direction 04</div>
+    <h1>Itinerary</h1>
+    <p>An editorial travel-journal. Expenses live on a day-by-day timeline like entries in a diary; a postcard header, serif headlines, paper texture, ticket-stub settle-up cards. Treats the trip as a story, not a spreadsheet. Most distinctive and memorable — best if you want a strong, ownable identity that competitors don't have.</p>
+    <div class="swatches">
+      <div class="sw" style="background:#c0392b"></div>
+      <div class="sw" style="background:#2f6f7e"></div>
+      <div class="sw" style="background:#b8862f"></div>
+      <div class="sw" style="background:#23201a"></div>
+      <div class="sw" style="background:#faf6ee"></div>
+      <div class="sw" style="background:#f3ecdf"></div>
+    </div>
+    <div class="tags">
+      <span class="tag">Serif headlines</span><span class="tag">Day timeline</span>
+      <span class="tag">Postcard motif</span><span class="tag">Paper texture</span><span class="tag">Most distinctive</span>
+    </div>
+  </div>
+
+  <div class="gallery">
+
+    <!-- CREATE -->
+    <div class="frame">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span>5G &nbsp; 100%</span></div>
+        <div class="screen">
+          <div class="postcard">
+            <div class="stampbox">TOKYO<br>2026</div>
+            <div class="eyebrow">A new journey</div>
+            <h2>Begin your<br>travel log</h2>
+            <div class="meta">No accounts — just share the link with your party.</div>
+          </div>
+          <div class="pad">
+            <div class="field"><label>Name of trip</label><div class="inp">Tokyo Trip 2026</div></div>
+            <div class="field"><label>Settle in</label>
+              <div class="row" style="flex-wrap:wrap;gap:8px"><span class="ccy sel">$ USD</span><span class="ccy">&euro; EUR</span><span class="ccy">&yen; JPY</span><span class="ccy">&pound; GBP</span></div>
+            </div>
+            <div class="field"><label>Traveling party</label>
+              <div class="row" style="flex-wrap:wrap;gap:8px">
+                <span class="chip"><span class="avatar a-al">A</span>Alice</span>
+                <span class="chip"><span class="avatar a-bo">B</span>Bob</span>
+                <span class="chip"><span class="avatar a-ch">C</span>Chai</span>
+                <span class="chip" style="color:var(--stamp)">+ Add</span>
+              </div>
+            </div>
+            <button class="btn stamp">Open the logbook</button>
+          </div>
+        </div>
+      </div>
+      <div class="label">1 · Create a trip</div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="frame">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span>5G &nbsp; 100%</span></div>
+        <div class="screen">
+          <div class="postcard" style="padding:18px 20px">
+            <div class="stampbox">¥ &rarr; $</div>
+            <div class="eyebrow">Travel log</div>
+            <h2>Tokyo Trip 2026</h2>
+            <div class="meta">May 25–29 · 4 travelers · 9 entries</div>
+          </div>
+          <div class="balance-strip">
+            <div><div class="lbl">Your standing</div><div class="big num">+$84.20</div></div>
+            <div style="text-align:right"><div class="lbl">You're owed</div><div style="font-size:11px;color:var(--muted);font-weight:600">by the party</div></div>
+          </div>
+          <div class="dayhdr"><span class="dot"></span><span class="dl">Day 3 · Today</span><span class="dd">May 27</span></div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="meta"><div class="d">Izakaya dinner</div><div class="s">Alice paid · split 4 ways</div></div>
+              <div class="amt"><div class="m num">$122.40</div><div class="o num">¥18,400</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="meta"><div class="d">Konbini snacks</div><div class="s">You paid · split 3 ways</div></div>
+              <div class="amt"><div class="m num">$21.61</div><div class="o num">¥3,250</div></div>
+            </div>
+          </div>
+          <div class="dayhdr"><span class="dot" style="background:var(--sea);box-shadow:0 0 0 3px #e7f0f1"></span><span class="dl">Day 2</span><span class="dd">May 26</span></div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="meta"><div class="d">JR train passes</div><div class="s">Chai paid · split 4 ways</div></div>
+              <div class="amt"><div class="m num">$79.80</div><div class="o num">¥12,000</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="meta"><div class="d">Hotel · 2 nights</div><div class="s">Bob paid · split 4 ways</div></div>
+              <div class="amt"><div class="m num">$640.00</div><div class="o num">USD</div></div>
+            </div>
+          </div>
+          <div style="height:74px"></div>
+          <div class="fab"><button class="btn">+ Add to the log</button></div>
+        </div>
+      </div>
+      <div class="label">2 · Trip overview</div>
+    </div>
+
+    <!-- ADD -->
+    <div class="frame">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span>5G &nbsp; 100%</span></div>
+        <div class="screen">
+          <div class="topbar"><span>Cancel</span><span class="t">New entry</span><span style="color:var(--gold)">Save</span></div>
+          <div class="pad">
+            <div class="field"><label>What happened</label><div class="inp">Izakaya dinner</div></div>
+            <div class="row" style="gap:12px">
+              <div class="field" style="flex:1"><label>Amount</label><div class="inp num">18,400</div></div>
+              <div class="field" style="width:92px"><label>Currency</label><div class="inp">¥ JPY</div></div>
+            </div>
+            <div class="ratebox">Rate stamped at entry · ¥18,400 = <span class="num">$122.40</span></div>
+            <div class="field"><label>Paid by</label><div class="row"><span class="chip"><span class="avatar a-al">A</span>Alice</span></div></div>
+            <div class="field"><label>How to split</label>
+              <div class="splittabs"><button class="on">Equal</button><button>Exact</button><button>Shares</button><button>%</button><button>Items</button></div>
+            </div>
+            <div class="person-split"><span class="avatar a-al">A</span><span class="nm">Alice</span><span class="v num">$30.60</span></div>
+            <div class="person-split"><span class="avatar a-bo">B</span><span class="nm">Bob</span><span class="v num">$30.60</span></div>
+            <div class="person-split"><span class="avatar a-ch">C</span><span class="nm">Chai</span><span class="v num">$30.60</span></div>
+            <div class="person-split" style="border:none"><span class="avatar a-da">D</span><span class="nm">Dao</span><span class="v num">$30.60</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="label">3 · Add expense</div>
+    </div>
+
+    <!-- SETTLE -->
+    <div class="frame">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span>5G &nbsp; 100%</span></div>
+        <div class="screen">
+          <div class="settle-head">
+            <div class="eyebrow">The reckoning</div>
+            <h2>Settle the journey</h2>
+            <p>Trip total $905.04 · 3 tickets to clear it</p>
+          </div>
+          <div class="ticket">
+            <span class="avatar a-ch">C</span><span class="arrow">&rarr;</span><span class="avatar a-al">A</span>
+            <div class="who"><div class="n">Chai pays Alice</div><div class="x">Tap to share request</div></div>
+            <div class="pay num">$58.40</div>
+          </div>
+          <div class="ticket">
+            <span class="avatar a-da">D</span><span class="arrow">&rarr;</span><span class="avatar a-bo">B</span>
+            <div class="who"><div class="n">Dao pays Bob</div><div class="x">Tap to share request</div></div>
+            <div class="pay num">$96.10</div>
+          </div>
+          <div class="ticket">
+            <span class="avatar a-ch">C</span><span class="arrow">&rarr;</span><span class="avatar a-bo">B</span>
+            <div class="who"><div class="n">Chai pays Bob</div><div class="x">Tap to share request</div></div>
+            <div class="pay num">$24.30</div>
+          </div>
+          <div class="pad" style="padding-top:20px"><button class="btn outline">Export the logbook (PDF)</button></div>
+        </div>
+      </div>
+      <div class="label">4 · Settle up</div>
+    </div>
+
+  </div>
+</body>
+</html>
