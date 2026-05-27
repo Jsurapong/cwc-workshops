@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 Anthropic PBC -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Bill-Splitter · Design Exploration</title>
+<style>
+  :root{--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:#0f1115;color:#e9edf2;-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:64px 24px 100px}
+  header .kicker{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#7aa2ff;font-weight:600}
+  header h1{font-size:46px;font-weight:800;letter-spacing:-.03em;margin:10px 0 14px}
+  header p{font-size:17px;color:#9aa4b2;max-width:680px;line-height:1.65}
+  header .spec{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:14px;color:#cdd5e0;background:#1a1f29;border:1px solid #2a3140;padding:9px 14px;border-radius:9px;text-decoration:none}
+  header .spec:hover{border-color:#3a4356}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:48px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}header h1{font-size:36px}}
+  .card{display:block;text-decoration:none;color:inherit;border-radius:18px;overflow:hidden;border:1px solid #232a36;background:#161a22;transition:transform .15s ease,border-color .15s ease}
+  .card:hover{transform:translateY(-4px);border-color:#3a4356}
+  .swatch{height:120px;display:flex;align-items:flex-end;padding:16px;position:relative}
+  .swatch .n{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.92);position:relative;z-index:2}
+  .swatch .idx{position:absolute;top:14px;right:18px;font-size:13px;font-weight:700;opacity:.7;z-index:2}
+  .cbody{padding:18px}
+  .cbody h3{font-size:20px;font-weight:700;margin-bottom:6px}
+  .cbody p{font-size:14px;color:#9aa4b2;line-height:1.55}
+  .cbody .best{font-size:12.5px;color:#cdd5e0;margin-top:12px;padding-top:12px;border-top:1px solid #232a36}
+  .cbody .best b{color:#7aa2ff;font-weight:600}
+  .dots{display:flex;gap:6px;margin-top:14px}
+  .dots span{width:16px;height:16px;border-radius:5px}
+  /* swatch backgrounds */
+  .s1{background:linear-gradient(135deg,#0e7c66,#0b5f4e)}
+  .s2{background:linear-gradient(135deg,#ff6b5b,#ffb23e)}
+  .s3{background:radial-gradient(120% 120% at 20% 0%,#8b5cf6,transparent),linear-gradient(135deg,#22d3ee33,#0b0e16);border-bottom:1px solid #2a3140}
+  .s4{background:linear-gradient(135deg,#2f6f7e,#c0392b)}
+  .shared{margin-top:56px;background:#161a22;border:1px solid #232a36;border-radius:16px;padding:26px}
+  .shared h2{font-size:18px;font-weight:700;margin-bottom:14px}
+  .shared ul{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:10px 26px}
+  @media(max-width:780px){.shared ul{grid-template-columns:1fr}}
+  .shared li{font-size:14px;color:#aab3c0;padding-left:20px;position:relative}
+  .shared li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:#0e7c66}
+  .note{margin-top:28px;font-size:13.5px;color:#79828f;line-height:1.6}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">Phase 2 · Design Exploration</div>
+      <h1>Trip Bill-Splitter</h1>
+      <p>Four distinct visual & UX directions for the same product — a no-account web app for friends splitting trip expenses. Each direction shows the four core screens (create → overview → add expense → settle up) in a mobile mockup. Same data, same flows; different soul.</p>
+      <a class="spec" href="../phase-1-exploration/SPEC.md">&#128196; Read the product spec (Phase 1)</a>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="design-1-ledger.html">
+        <div class="swatch s1"><span class="idx">01</span><span class="n">Ledger</span></div>
+        <div class="cbody">
+          <h3>Ledger</h3>
+          <p>Clean, minimal, money-trustworthy. Tabular numerics, calm neutrals, one confident green. Splitwise meets Linear.</p>
+          <div class="dots"><span style="background:#0e7c66"></span><span style="background:#e3f3ee"></span><span style="background:#0f1417"></span><span style="background:#67737a"></span></div>
+          <div class="best"><b>Best when:</b> clarity & credibility around real money matter most.</div>
+        </div>
+      </a>
+
+      <a class="card" href="design-2-voyage.html">
+        <div class="swatch s2"><span class="idx">02</span><span class="n">Voyage</span></div>
+        <div class="cbody">
+          <h3>Voyage</h3>
+          <p>Playful & social. Warm sunset gradients, big rounded cards, colorful crew avatars. Splitting feels like part of the vacation.</p>
+          <div class="dots"><span style="background:#ff6b5b"></span><span style="background:#ffb23e"></span><span style="background:#2ec4a6"></span><span style="background:#7d5ba6"></span></div>
+          <div class="best"><b>Best when:</b> delight & word-of-mouth shareability drive growth.</div>
+        </div>
+      </a>
+
+      <a class="card" href="design-3-aurora.html">
+        <div class="swatch s3"><span class="idx">03</span><span class="n">Aurora</span></div>
+        <div class="cbody">
+          <h3>Aurora</h3>
+          <p>Premium dark mode. Glassmorphic cards, violet→cyan aurora gradients, crisp type. The look of high-end fintech after dark.</p>
+          <div class="dots"><span style="background:#8b5cf6"></span><span style="background:#22d3ee"></span><span style="background:#a3e635"></span><span style="background:#f472b6"></span></div>
+          <div class="best"><b>Best when:</b> you want to signal quality and stand apart.</div>
+        </div>
+      </a>
+
+      <a class="card" href="design-4-itinerary.html">
+        <div class="swatch s4"><span class="idx">04</span><span class="n">Itinerary</span></div>
+        <div class="cbody">
+          <h3>Itinerary</h3>
+          <p>Editorial travel-journal. Day-by-day timeline, postcard header, serif headlines, ticket-stub settle-up. The trip as a story.</p>
+          <div class="dots"><span style="background:#c0392b"></span><span style="background:#2f6f7e"></span><span style="background:#b8862f"></span><span style="background:#23201a"></span></div>
+          <div class="best"><b>Best when:</b> you want a strong, ownable identity competitors lack.</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="shared">
+      <h2>Shared across all four (from the spec)</h2>
+      <ul>
+        <li>No accounts — the link is the key, join with a name</li>
+        <li>Multi-currency with FX rate locked at entry</li>
+        <li>Five split methods incl. itemized + proportional tax/tip</li>
+        <li>Multiple payers per expense</li>
+        <li>Live real-time sync as the crew adds expenses</li>
+        <li>Minimized settle-up (fewest transfers), pay outside the app</li>
+        <li>Fully open / trust-based editing with a change log</li>
+        <li>Mobile-first responsive web</li>
+      </ul>
+    </div>
+
+    <p class="note">These are static HTML mockups for direction-setting — not interactive prototypes. The same sample trip ("Tokyo Trip 2026", 4 travelers, mixed JPY/USD expenses) is used everywhere so the directions are directly comparable. Pick one to take forward, or mix elements (e.g. Ledger's clarity with Voyage's avatars).</p>
+  </div>
+</body>
+</html>
